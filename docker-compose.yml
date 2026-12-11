@@ -1,0 +1,50 @@
+name: cotizador-mvp
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cotizador
+      POSTGRES_USER: cotizador
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cotizador -d cotizador"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./api/src/Cotizador.Api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Postgres: Host=db;Database=cotizador;Username=cotizador;Password=${POSTGRES_PASSWORD}
+      Cookie__Segura: ${COOKIE_SEGURA:-true}
+      Proxy__ConfiarEncabezados: "true"
+      Registro__Habilitado: ${REGISTRO_HABILITADO:-true}
+      Demo__Correo: ${DEMO_CORREO:-}
+      Demo__Clave: ${DEMO_CLAVE:-}
+      Turnstile__ClaveSitio: ${TURNSTILE_CLAVE_SITIO:-}
+      Turnstile__ClaveSecreta: ${TURNSTILE_CLAVE_SECRETA:-}
+    volumes:
+      - llaves:/llaves
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+    ports:
+      - "${PUERTO_WEB:-3000}:3000"
+
+volumes:
+  datos:
+  llaves:
