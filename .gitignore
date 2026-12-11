@@ -1,0 +1,26 @@
+# Secretos
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node / SvelteKit
+node_modules/
+web/build/
+web/.svelte-kit/
+
+# Respaldos y datos locales
+respaldos/
+*.sql
+*.dump
+
+# Sistema
+.DS_Store
+Thumbs.db
